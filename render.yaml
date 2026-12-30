@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: fieldguard
+    runtime: node
+    plan: free
+    buildCommand: node --check server.js
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: ANTHROPIC_MODEL
+        value: claude-sonnet-5-6
+      - key: ANTHROPIC_API_KEY
+        sync: false

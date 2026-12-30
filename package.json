@@ -1,0 +1,22 @@
+{
+  "name": "fieldguard",
+  "version": "1.0.0",
+  "description": "FieldGuard — Early crop disease & pest detection website with live WebRTC camera screening, on-device HSV analysis, optional AI plant identification, and IPM guides.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "crop-disease",
+    "agriculture",
+    "ipm",
+    "camera",
+    "plant-identification",
+    "college-project"
+  ],
+  "license": "MIT"
+}

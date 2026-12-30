@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FieldGuard — Crop Disease &amp; Pest Detection</title>
+<meta name="description" content="FieldGuard college project: real-time camera leaf screening, optional AI plant identification, IPM workflow, scouting checklist, and 12 crop threat guides.">
+<meta name="theme-color" content="#0c3529">
+<meta property="og:title" content="FieldGuard — Crop Disease & Pest Detection">
+<meta property="og:description" content="Live camera leaf screening, on-device HSV color analysis, optional AI plant identification, and 12 searchable crop threat guides.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c3529'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='28' font-weight='800' text-anchor='middle' fill='%23c8f36b'%3EFG%3C/text%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--bg:#f3f6ee;--card:#fff;--ink:#12231b;--muted:#52685c;--deep:#0c3529;--deep2:#134c3a;--lime:#c8f36b;--line:#d5ded2;--accent:#3d7f2a;--warn-bg:#fff5d6;--warn-ink:#5f4300;--err-bg:#fdeaea;--err-ink:#7a1c1c;--ok-bg:#e7f6e2;--ok-ink:#1c4d19;--shadow:0 6px 24px rgba(12,53,41,.07);box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b1a14;--card:#12281f;--ink:#e8f1ea;--muted:#a3b8ac;--line:#284436;--accent:#7bc64d;--warn-bg:#382e12;--warn-ink:#ffe08a;--err-bg:#3b1a1a;--err-ink:#ffb3b3;--ok-bg:#163320;--ok-ink:#a9ef9f;--shadow:0 8px 28px rgba(0,0,0,.3)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1a14;--card:#12281f;--ink:#e8f1ea;--muted:#a3b8ac;--line:#284436;--accent:#7bc64d;--warn-bg:#382e12;--warn-ink:#ffe08a;--err-bg:#3b1a1a;--err-ink:#ffb3b3;--ok-bg:#163320;--ok-ink:#a9ef9f;--shadow:0 8px 28px rgba(0,0,0,.3)}
+*,*:before,*:after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;min-height:100vh}
+main{flex:1}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.2;margin:0 0 .5em;letter-spacing:-.015em}
+h1{font-size:clamp(2rem,5.2vw,3.4rem)}
+h2{font-size:clamp(1.35rem,3vw,1.8rem);margin-top:.8em}
+.wrap{width:min(1080px,100% - 32px);margin:auto}
+
+header{background:var(--deep);color:#fff;position:sticky;top:env(safe-area-inset-top,0);z-index:10;box-shadow:0 2px 14px #0004}
+nav{display:flex;flex-wrap:wrap;gap:2px;padding:10px 0;align-items:center}
+.brand{margin-right:auto;display:inline-flex;align-items:center;gap:8px;font:700 1.25rem Georgia,serif;letter-spacing:-.01em;text-decoration:none;color:#fff;padding:4px 0}
+.brand-mark{width:28px;height:28px;border-radius:7px;background:var(--lime);color:#0c3529;display:inline-flex;align-items:center;justify-content:center;font:800 .95rem system-ui,sans-serif;flex-shrink:0}
+nav a.nav-link{color:#e6f2ea;text-decoration:none;padding:5px 7px;border-radius:6px;font-size:.86rem;white-space:nowrap;transition:background .15s ease}
+nav a.nav-link:hover{background:#ffffff1c}
+nav a.nav-link[aria-current]{background:var(--lime);color:#0c3529;font-weight:600}
+.icon-btn{background:none;border:1px solid #ffffff44;color:#fff;padding:4px 10px;border-radius:6px;font-size:.85rem;margin-left:4px;cursor:pointer}
+.icon-btn:hover{background:#ffffff1a;border-color:#fff}
+
+.hero{background:radial-gradient(circle at 82% 20%,#246e4c88 0%,transparent 48%),repeating-linear-gradient(115deg,transparent 0 42px,#ffffff08 42px 44px),var(--deep);color:#fff;padding:64px 0 60px;margin-bottom:28px;border-bottom:3px solid var(--lime)}
+.hero-tag{display:inline-flex;align-items:center;gap:7px;background:#ffffff18;border:1px solid #ffffff33;color:var(--lime);padding:4px 12px;border-radius:999px;font-size:.8rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;margin-bottom:18px}
+.hero p{max-width:62ch;margin:0;font-size:1.12rem;color:#d9eadf}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 20px;border-radius:8px;background:var(--lime);color:#0c3529;font-weight:700;text-decoration:none;border:1px solid var(--lime);transition:transform .1s ease,opacity .15s ease}
+.btn:hover{opacity:.93;transform:translateY(-1px)}
+.btn.alt{background:#ffffff0f;color:#fff;border-color:#ffffff55;font-weight:600}
+
+section{padding-bottom:48px;scroll-margin-top:80px}
+section>.wrap>h1{padding-top:24px}
+.lead{max-width:68ch;color:var(--muted);margin-top:-.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:16px 0}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow)}
+.card p{margin:.35em 0}
+.stat-card h2{margin:0 0 .15em;font-size:2rem;color:var(--accent)}
+.link-card{text-decoration:none;display:block;border-top:4px solid var(--accent);transition:transform .12s ease,border-color .15s ease}
+.link-card:hover{transform:translateY(-2px);border-color:var(--lime)}
+.step-num{display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:999px;background:var(--deep);color:var(--lime);font-weight:700;font-size:.82rem;margin-bottom:8px}
+small{color:var(--muted)}
+a{color:inherit}
+code{background:var(--bg);border:1px solid var(--line);padding:1px 5px;border-radius:5px;font-size:.88em}
+label.check{display:block;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+progress{width:100%;accent-color:#5b9b35;height:12px}
+input[type=search],select,button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input[type=search]{width:100%}
+button{cursor:pointer;transition:transform .08s ease,opacity .15s ease,border-color .15s ease}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--lime);color:#0c3529;border-color:#98c93f;font-weight:600}
+button.danger{border-color:#c95f5f;color:var(--err-ink)}
+button.small-btn{padding:5px 10px;font-size:.82rem}
+:focus-visible{outline:3px solid #f2b84b;outline-offset:2px}
+details{margin-bottom:10px}summary{cursor:pointer;font-weight:600}dd{margin:0 0 10px}
+#tools .card,#cards .card{border-top:4px solid #5b9b35}
+.scroll{overflow-x:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;background:var(--card);min-width:560px;border-radius:10px;overflow:hidden}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left}
+th{background:var(--deep);color:#fff}
+
+/* Architecture diagram */
+.arch{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:16px 0}
+.arch-node{flex:1 1 155px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px}
+.arch-node b{display:block;font-size:.95rem;margin-bottom:2px}
+.arch-node small{display:block;line-height:1.35}
+.arch-arrow{display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700;font-size:1.15rem}
+@media(max-width:700px){.arch-arrow{display:none}}
+
+/* Filter chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 6px}
+.chip{padding:5px 11px;border-radius:999px;font-size:.84rem;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip.active{background:var(--deep);color:var(--lime);border-color:var(--deep);font-weight:600}
+
+/* Camera Studio */
+.scan-layout{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
+@media(max-width:860px){.scan-layout{grid-template-columns:1fr}}
+.status-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.pill.ok{background:var(--ok-bg);color:var(--ok-ink);border-color:transparent}
+.pill.warn{background:var(--warn-bg);color:var(--warn-ink);border-color:transparent}
+.pill.err{background:var(--err-bg);color:var(--err-ink);border-color:transparent}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+.stage{position:relative;background:#081611;border:2px dashed #355849;border-radius:10px;min-height:300px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:14px}
+.stage.active{border-style:solid;border-color:var(--lime)}
+.stage.drag{border-style:solid;border-color:var(--lime);background:#102f24}
+.stage video,.stage canvas{width:100%;max-height:60vh;object-fit:contain;display:block;border-radius:8px}
+.stage video.mirror{transform:scaleX(-1)}
+.placeholder{text-align:center;color:#c3d7cb;padding:28px 18px}
+.placeholder strong{display:block;color:#fff;font-size:1.05rem;margin-bottom:6px}
+.reticle{position:absolute;inset:14%;border:2px solid #c8f36b99;border-radius:14px;pointer-events:none;box-shadow:0 0 0 999px #00000028}
+.live-badge{position:absolute;top:12px;left:12px;background:#b92323e6;color:#fff;font-size:.75rem;font-weight:700;letter-spacing:.05em;padding:3px 9px;border-radius:999px;display:flex;align-items:center;gap:6px;pointer-events:none}
+.live-badge .dot{background:#fff;animation:pulse 1.3s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.flash.pop{animation:flash .28s ease-out}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.file-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.file-row input[type=file]{max-width:100%;font-size:.9rem}
+.meter{margin:10px 0}
+.meter-head{display:flex;justify-content:space-between;font-size:.9rem;margin-bottom:3px}
+.meter-bar{height:9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.meter-fill{height:100%;border-radius:999px;transition:width .25s ease}
+.fill-green{background:#469b3a}.fill-yellow{background:#d7a31d}.fill-brown{background:#9b5b34}.fill-pale{background:#8ea39a}
+.note{padding:10px 12px;border-radius:8px;font-size:.92rem;margin-top:10px;white-space:pre-wrap}
+.note.info{background:var(--bg);border:1px solid var(--line)}
+.note.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.note.err{background:var(--err-bg);color:var(--err-ink)}
+.note.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.ai-fields{display:grid;gap:8px;margin-top:10px}
+.ai-field{padding:9px 11px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.ai-field b{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);margin-bottom:2px}
+.history-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:10px}
+.hist-item{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+.hist-item img{width:100%;height:100px;object-fit:cover;display:block}
+.hist-meta{padding:7px 9px;font-size:.78rem;line-height:1.35}
+.hist-meta b{display:block;font-size:.82rem}
+
+.setup-box{margin-top:10px;padding:11px 12px;border-radius:8px;background:var(--bg);border:1px dashed var(--line);font-size:.86rem}
+.setup-box ol{margin:6px 0 0;padding-left:18px}
+.setup-box li{margin:3px 0}
+
+footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0;color:var(--muted);font-size:.86rem;margin-top:auto}
+.footer-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center}
+
+@media print{
+  header,footer,.controls,.file-row,#deviceRow,.chips,#clearHist,#recheckAi,.setup-box,#histCard{display:none !important}
+  body{background:#fff;color:#000}
+  .card{box-shadow:none;border:1px solid #bbb;break-inside:avoid}
+  .stage{border:1px solid #999;background:#fff}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+<a class="brand" href="#home"><span class="brand-mark">FG</span>FieldGuard</a>
+<a class="nav-link" href="#home">Home</a>
+<a class="nav-link" href="#about">About</a>
+<a class="nav-link" href="#scan">Scan plant</a>
+<a class="nav-link" href="#detection">Detection</a>
+<a class="nav-link" href="#management">Management</a>
+<a class="nav-link" href="#guides">Crop guides</a>
+<a class="nav-link" href="#sources">Sources</a>
+<button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle color theme">Theme</button>
+</nav></div></header>
+
+<main>
+<section id="home">
+<div class="hero"><div class="wrap">
+<div class="hero-tag">College Project &bull; Camera &amp; AI Crop Health Screening</div>
+<h1>See it early. Manage it right.</h1>
+<p>Early detection and Integrated Pest Management (IPM) for crops: scan leaves live with your camera, inspect color health ratios offline, run optional AI plant identification, and act against verified threat guides.</p>
+<div class="hero-actions">
+<a class="btn" href="#scan">Open live camera scanner</a>
+<a class="btn alt" href="#guides">Browse 12 crop guides</a>
+<a class="btn alt" href="#detection">View system architecture</a>
+</div>
+</div></div>
+
+<div class="wrap">
+<div class="grid">
+<div class="card stat-card"><h2>Up to 40%</h2><p>of global crop production is lost to pests and diseases each year (FAO).</p></div>
+<div class="card stat-card"><h2>$220B+</h2><p>in yearly global economic damage from plant pests (FAO).</p></div>
+<div class="card stat-card"><h2>12 Guides</h2><p>searchable crop &amp; threat reference cards covering symptoms and IPM actions.</p></div>
+</div>
+
+<h2>How FieldGuard works</h2>
+<div class="grid">
+<a class="card link-card" href="#scan"><span class="step-num">1</span><h3>Capture leaf</h3><p>Use your laptop or phone camera in daylight, or drag and drop a saved photo.</p></a>
+<a class="card link-card" href="#scan"><span class="step-num">2</span><h3>Screen &amp; identify</h3><p>Run instant on-device HSV color analysis and optional AI Vision identification via <code>/identify</code>.</p></a>
+<a class="card link-card" href="#guides"><span class="step-num">3</span><h3>Match threat guide</h3><p>Compare visible signs with our 12 crop disease and pest reference sheets.</p></a>
+<a class="card link-card" href="#management"><span class="step-num">4</span><h3>Follow IPM plan</h3><p>Complete the 7-step scouting checklist and prioritize low-risk controls first.</p></a>
+</div>
+</div>
+</section>
+
+<section id="about"><div class="wrap">
+<h1>About the project</h1>
+<p class="lead">FieldGuard is a college project demonstrating how accessible web technologies — WebRTC camera capture, client-side image analysis, and server-side Vision AI — support early crop disease and pest detection.</p>
+
+<div class="grid">
+<div class="card"><h3>Problem</h3><p>Late pest or disease detection causes widespread damage, higher chemical costs, and preventable yield loss.</p></div>
+<div class="card"><h3>Approach</h3><p>Combine routine field scouting with fast camera-based screening, clear visual indicators, and structured IPM guidance.</p></div>
+<div class="card"><h3>Scope &amp; Safety</h3><p>Educational decision-support tool. It does not replace certified agronomists or prescribe pesticide dosages.</p></div>
+</div>
+
+<h2>Technology stack</h2>
+<div class="scroll"><table>
+<tr><th>Layer</th><th>Technology</th><th>Role in FieldGuard</th></tr>
+<tr><td>Frontend UI</td><td>HTML5, CSS3, Vanilla JS</td><td>Responsive SPA navigation, light/dark themes, accessible controls, print layout</td></tr>
+<tr><td>Camera Capture</td><td>WebRTC <code>getUserMedia</code></td><td>Live video stream, camera switching, shutter capture &amp; mirror handling</td></tr>
+<tr><td>On-Device Vision</td><td>Canvas 2D HSV Analysis</td><td>Offline foliage ratio (green, yellow, brown, pale) &amp; lighting check</td></tr>
+<tr><td>Backend Server</td><td>Node.js HTTP (zero deps)</td><td>Serves site, tracks <code>.env</code> config, exposes <code>/status</code> &amp; <code>/identify</code> proxy</td></tr>
+<tr><td>AI Identification</td><td>Anthropic Messages API</td><td>Optional cloud vision analysis using <code>ANTHROPIC_API_KEY</code> (server-side only)</td></tr>
+<tr><td>Client Storage</td><td><code>localStorage</code></td><td>Persists scouting checklist, theme preference, and 4 recent scan thumbnails</td></tr>
+</table></div>
+
+<h2>Glossary</h2>
+<dl class="card">
+<dt><b>IPM (Integrated Pest Management)</b></dt><dd>Managing pests by prevention, monitoring, and the lowest-risk effective control.</dd>
+<dt><b>Action threshold</b></dt><dd>The pest or damage level at which control measures are economically justified.</dd>
+<dt><b>Scouting</b></dt><dd>A planned field walk to inspect plants systematically and record symptoms.</dd>
+<dt><b>Natural enemy</b></dt><dd>A predator, parasitoid, or pathogen that naturally suppresses a pest.</dd>
+</dl>
+
+<h2>Common questions</h2>
+<details class="card"><summary>Does the camera work without an API key?</summary><p>Yes. Live camera capture, photo saving, drag-and-drop upload, local scan history, and HSV leaf color screening all work offline on localhost without any key.</p></details>
+<details class="card"><summary>Is my API key safe in this project?</summary><p>Yes. The key is stored only in <code>fieldguard2/fieldguard/.env</code> on your local Node.js server (never in browser JavaScript) and ignored by <code>.gitignore</code>.</p></details>
+<details class="card"><summary>Is a web app enough for final diagnosis?</summary><p>No. Always treat automated checks as a first opinion and confirm with a local agronomist or plant clinic before applying treatments.</p></details>
+</div></section>
+
+<section id="scan"><div class="wrap">
+<h1>Scan a plant</h1>
+<p class="lead">Take a clear photo of one leaf or plant in indirect daylight. On-device color checks run instantly in your browser; AI identification runs through the local Node.js backend once your key is added to <code>.env</code>.</p>
+
+<div class="status-row">
+<span class="pill" id="camBadge"><span class="dot"></span>Camera idle</span>
+<span class="pill" id="aiBadge"><span class="dot"></span>Checking AI status…</span>
+<button type="button" class="small-btn" id="recheckAi">Re-check AI status</button>
+</div>
+
+<div class="scan-layout">
+<div class="card">
+<div class="stage" id="stage">
+<div class="placeholder" id="placeholder">
+<strong>No image captured yet</strong>
+<span>Click <b>Open camera</b> for a live feed, or drop / choose a leaf photo below.</span>
+</div>
+<video id="vid" autoplay playsinline muted hidden></video>
+<canvas id="pic" hidden></canvas>
+<div class="reticle" id="reticle" hidden></div>
+<div class="live-badge" id="liveBadge" hidden><span class="dot"></span>LIVE</div>
+<div class="flash" id="flash"></div>
+</div>
+
+<div class="controls">
+<button type="button" class="primary" id="cam">Open camera</button>
+<button type="button" class="primary" id="snap" hidden>Take photo</button>
+<button type="button" id="flip" hidden>Switch camera</button>
+<button type="button" id="stop" hidden>Stop camera</button>
+<button type="button" id="retake" hidden>Retake</button>
+<button type="button" id="save" hidden>Save JPG</button>
+<button type="button" id="clear" hidden>Clear</button>
+</div>
+
+<div class="controls" id="deviceRow" hidden>
+<label for="deviceSel"><small>Camera:</small></label>
+<select id="deviceSel" aria-label="Select camera device"></select>
+</div>
+
+<div class="file-row">
+<label for="file"><small><b>Or choose / drop a photo:</b></small></label>
+<input type="file" id="file" accept="image/*" capture="environment">
+</div>
+
+<p id="camMsg" class="note info" aria-live="polite" hidden></p>
+</div>
+
+<div>
+<div class="card" style="margin-bottom:14px">
+<h3>Local leaf visual check</h3>
+<p><small>Instant on-device HSV color estimate. Not a medical or agronomic diagnosis.</small></p>
+<div id="visualEmpty"><p class="note info">Capture or upload a leaf photo to measure green foliage, yellowing, brown spots, and lighting quality.</p></div>
+<div id="visualResults" hidden>
+<div class="meter">
+<div class="meter-head"><span>Green foliage</span><b id="pctGreen">0%</b></div>
+<div class="meter-bar"><div class="meter-fill fill-green" id="barGreen" style="width:0%"></div></div>
+</div>
+<div class="meter">
+<div class="meter-head"><span>Yellowing (chlorosis-like)</span><b id="pctYellow">0%</b></div>
+<div class="meter-bar"><div class="meter-fill fill-yellow" id="barYellow" style="width:0%"></div></div>
+</div>
+<div class="meter">
+<div class="meter-head"><span>Brown / dark spots</span><b id="pctBrown">0%</b></div>
+<div class="meter-bar"><div class="meter-fill fill-brown" id="barBrown" style="width:0%"></div></div>
+</div>
+<div class="meter">
+<div class="meter-head"><span>Pale / bright patches</span><b id="pctPale">0%</b></div>
+<div class="meter-bar"><div class="meter-fill fill-pale" id="barPale" style="width:0%"></div></div>
+</div>
+<p id="visualSummary" class="note info" aria-live="polite"></p>
+</div>
+</div>
+
+<div class="card">
+<h3>AI plant identification</h3>
+<p><small>Calls your local <code>POST /identify</code> proxy using Anthropic Vision.</small></p>
+<div class="controls">
+<button type="button" class="primary" id="go" disabled>Identify plant</button>
+<button type="button" id="dlReport" hidden>Export report (.txt)</button>
+<button type="button" id="printReport" hidden>Print report</button>
+</div>
+<div class="setup-box" id="aiSetupBox" hidden>
+<b>Enable AI plant identification:</b>
+<ol>
+<li><b>Local computer:</b> open <code>fieldguard2/fieldguard/.env</code> and set <code>ANTHROPIC_API_KEY=sk-ant-...</code></li>
+<li><b>Published website:</b> add <code>ANTHROPIC_API_KEY</code> in your host's Environment Variables dashboard.</li>
+<li>Save and click <b>Re-check AI status</b> above (or restart the server).</li>
+</ol>
+</div>
+<div id="aiStructured" class="ai-fields" hidden></div>
+<p id="out" class="note info" aria-live="polite" hidden></p>
+<div id="matchedGuides" hidden style="margin-top:12px">
+<small><b>Related guides in FieldGuard:</b></small>
+<div id="matchedList" class="chips"></div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="card" id="histCard" style="margin-top:16px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+<h3 style="margin:0">Recent local scans</h3>
+<button type="button" id="clearHist" class="danger small-btn" hidden>Clear history</button>
+</div>
+<p id="histEmpty"><small>Snapshots you capture or upload are saved locally in this browser (up to 4 items).</small></p>
+<div class="history-grid" id="histGrid"></div>
+</div>
+</div></section>
+
+<section id="detection"><div class="wrap">
+<h1>Detection toolkit &amp; architecture</h1>
+<p class="lead">No single detection method is enough on its own, so FieldGuard combines on-device screening, optional AI Vision, and field scouting.</p>
+
+<h2>FieldGuard processing pipeline</h2>
+<div class="arch">
+<div class="arch-node"><b>1. WebRTC Camera</b><small>Live video capture or drag-and-drop image resized to &le;1024px</small></div>
+<div class="arch-arrow">&rarr;</div>
+<div class="arch-node"><b>2. Canvas HSV Check</b><small>Instant offline pixel screening for green, yellow, brown &amp; lighting</small></div>
+<div class="arch-arrow">&rarr;</div>
+<div class="arch-node"><b>3. Node.js Proxy</b><small><code>POST /identify</code> keeps <code>ANTHROPIC_API_KEY</code> safely server-side</small></div>
+<div class="arch-arrow">&rarr;</div>
+<div class="arch-node"><b>4. Vision AI &amp; IPM</b><small>Structured report + matched threat guides &amp; printable scan sheet</small></div>
+</div>
+
+<h2>Detection methods compared</h2>
+<div class="grid" id="tools"></div>
+<div class="scroll"><table>
+<tr><th>Method</th><th>Best use</th><th>Cost</th><th>Main limitation</th></tr>
+<tr><td>Field scouting</td><td>Routine checks</td><td>Low</td><td>Takes time and training</td></tr>
+<tr><td>Traps and lures</td><td>Pest arrival and trends</td><td>Low</td><td>Targets certain insects only</td></tr>
+<tr><td>Web / Phone AI</td><td>Quick first opinion</td><td>Low</td><td>Can misidentify</td></tr>
+<tr><td>IoT and weather</td><td>Disease risk alerts</td><td>Medium</td><td>Shows risk, not diagnosis</td></tr>
+<tr><td>Drones</td><td>Mapping large fields</td><td>High</td><td>Needs ground checking</td></tr>
+<tr><td>Lab diagnostics</td><td>Confirming the cause</td><td>Medium to high</td><td>Results take time</td></tr>
+</table></div>
+</div></section>
+
+<section id="management"><div class="wrap">
+<h1>Integrated pest management</h1>
+<p class="lead">Prevent first, monitor always, and treat only when justified by a local action threshold.</p>
+<div class="grid">
+<div class="card"><h2>Decision loop</h2><ol><li>Prevent: resistant seed, rotation, sanitation</li><li>Monitor: scout and keep records</li><li>Identify the pest or disease</li><li>Assess against the threshold</li><li>Act: cultural and biological first, targeted pesticide if needed</li><li>Evaluate the result</li></ol></div>
+<div class="card"><h2>7-day response</h2><p><b>Day 0:</b> photograph and mark the hotspot.</p><p><b>Days 1–2:</b> contain it and clean tools.</p><p><b>Days 3–5:</b> re-scout and count.</p><p><b>Days 6–7:</b> record what worked.</p></div>
+<div class="card"><h2>Scouting checklist</h2><div id="list"></div><progress id="bar" max="7" value="0" aria-label="Checklist progress"></progress><p id="count" aria-live="polite"></p><button type="button" id="reset">Reset checklist</button></div>
+</div>
+<h2>Control options, in order of preference</h2>
+<div class="scroll"><table>
+<tr><th>Level</th><th>Examples</th><th>When to use</th></tr>
+<tr><td>Cultural</td><td>Rotation, spacing, sanitation, resistant varieties</td><td>Before and throughout the season</td></tr>
+<tr><td>Physical</td><td>Hand-picking, nets, pruning infected parts</td><td>Small or early hotspots</td></tr>
+<tr><td>Biological</td><td>Predators, parasitoids, microbial products</td><td>When pests are present and helpful insects can work</td></tr>
+<tr><td>Chemical</td><td>Registered, selective products used as labelled</td><td>Threshold reached and other options are not enough</td></tr>
+</table></div>
+</div></section>
+
+<section id="guides"><div class="wrap">
+<h1>Crop and threat guides</h1>
+<p class="lead">Filter by crop or search for any pest, pathogen, or symptom.</p>
+<input type="search" id="q" placeholder="Search crop, pest or symptom (e.g. blight, rust, maize)" aria-label="Search guides">
+<div class="chips" id="cropChips"></div>
+<p id="found" aria-live="polite"></p>
+<div class="grid" id="cards"></div>
+</div></section>
+
+<section id="sources"><div class="wrap">
+<h1>Sources and further reading</h1>
+<div class="grid-2">
+<div class="card">
+<h3>Authoritative references</h3>
+<ul>
+<li><a href="https://www.fao.org/plant-health/en" target="_blank" rel="noopener">FAO Plant Health</a></li>
+<li><a href="https://www.ippc.int/" target="_blank" rel="noopener">International Plant Protection Convention (IPPC)</a></li>
+<li><a href="https://www.epa.gov/ipm" target="_blank" rel="noopener">US EPA: Integrated Pest Management</a></li>
+<li><a href="https://knowledgebank.irri.org/" target="_blank" rel="noopener">IRRI Rice Knowledge Bank</a></li>
+<li><a href="https://plantwiseplus.org/" target="_blank" rel="noopener">CABI PlantwisePlus</a></li>
+<li><a href="https://www.cimmyt.org/" target="_blank" rel="noopener">CIMMYT: Wheat &amp; Maize Research</a></li>
+</ul>
+</div>
+<div class="card">
+<h3>Project files</h3>
+<ul>
+<li><code>index.html</code> — Frontend SPA, camera studio &amp; HSV analyzer</li>
+<li><code>server.js</code> — Node.js HTTP server &amp; <code>/identify</code> proxy</li>
+<li><code>start.bat</code> — Windows one-click launcher</li>
+<li><code>.env</code> — Server-side API key configuration (git-ignored)</li>
+<li><code>README.md</code> — Setup guide &amp; architecture overview</li>
+</ul>
+</div>
+</div>
+</div></section>
+</main>
+
+<footer><div class="wrap footer-row">
+<span><b>FieldGuard</b> &mdash; College Project on Early Crop Disease &amp; Pest Detection</span>
+<span>Educational aid only &bull; Confirm diagnoses with local extension officers</span>
+</div></footer>
+
+<script>
+const $=id=>document.getElementById(id);
+
+// Theme toggle
+const themeBtn=$("themeBtn");
+function applyTheme(t){
+  if(t==="dark"||t==="light") document.documentElement.setAttribute("data-theme",t);
+  else document.documentElement.removeAttribute("data-theme");
+  themeBtn.textContent=t==="dark"?"Light":t==="light"?"Dark":"Theme";
+}
+try{applyTheme(localStorage.getItem("fg_theme")||"")}catch{}
+themeBtn.onclick=()=>{
+  const cur=document.documentElement.getAttribute("data-theme");
+  const prefersDark=matchMedia("(prefers-color-scheme:dark)").matches;
+  const next=cur?(cur==="dark"?"light":"dark"):(prefersDark?"light":"dark");
+  applyTheme(next);
+  try{localStorage.setItem("fg_theme",next)}catch{}
+};
+
+// Detection toolkit
+const tools=[
+  ["Field scouting","Walk a W pattern, stop at 5 places and check leaf undersides, whorls and stems."],
+  ["Traps and lures","Pheromone and sticky traps show when pests arrive and how numbers change."],
+  ["Web / Phone AI","A quick second opinion from photos. Confirm before treating."],
+  ["Drones","Multispectral images point to stressed patches to inspect on foot."],
+  ["IoT and weather","Humidity, temperature and leaf wetness flag risky periods."],
+  ["Lab diagnostics","Confirms unusual, fast-spreading or regulated problems."]
+];
+$("tools").innerHTML=tools.map(t=>`<div class="card"><h3>${t[0]}</h3><p>${t[1]}</p></div>`).join("");
+
+// Crop guides + chips
+const guides=[
+  ["Maize","Fall armyworm","Window-like leaf patches, frass in the whorl","Scout weekly or more, remove egg masses, use pheromone traps","Spodoptera frugiperda","Warm weather, staggered planting"],
+  ["Rice","Bacterial leaf blight","Water-soaked yellow lesions from leaf tips","Resistant varieties, drainage, less excess nitrogen","Xanthomonas oryzae pv. oryzae","Warm, wet, windy weather; high nitrogen"],
+  ["Wheat","Yellow rust","Stripes of yellow-orange powdery pustules","Resistant varieties, scout field edges","Puccinia striiformis","Cool, moist conditions"],
+  ["Tomato","Early blight","Ringed brown spots on lower leaves","Remove infected leaves, mulch, rotate crops","Alternaria solani","Warm, humid weather; stressed plants"],
+  ["Potato","Late blight","Water-soaked patches, white growth underneath","Certified seed, scout in cool humid weather","Phytophthora infestans","Cool, wet, humid weather"],
+  ["Cassava","Mosaic disease","Yellow-green mosaic, twisted leaves","Clean cuttings, resistant varieties, manage whitefly","Cassava mosaic begomoviruses","Infected cuttings, many whiteflies"],
+  ["Citrus","Huanglongbing (greening)","Blotchy mottle, lopsided fruit","Certified stock, control psyllids, report cases","Candidatus Liberibacter spp.","Psyllid spread, infected nursery stock"],
+  ["Banana","Fusarium wilt","Yellowing from older leaf edges","Clean planting material, quarantine soil and tools","Fusarium oxysporum f. sp. cubense","Infested soil and planting material"],
+  ["Grape","Downy mildew","Yellow oil spots, white down underneath","Improve airflow, remove infected parts","Plasmopara viticola","Warm, wet nights"],
+  ["Cotton","Pink bollworm","Rosette flowers, holes in bolls","Pheromone traps, destroy crop residue","Pectinophora gossypiella","Carry-over in crop residue"],
+  ["Soybean","Soybean rust","Tan pustules under leaves","Scout lower canopy, follow regional alerts","Phakopsora pachyrhizi","Long periods of leaf wetness"],
+  ["Coffee","Coffee leaf rust","Orange powder under leaves","Resistant varieties, pruning, shade balance","Hemileia vastatrix","Warm, rainy season"]
+];
+const chipContainer=$("cropChips");
+["All",...guides.map(g=>g[0])].forEach(crop=>{
+  const b=document.createElement("button");
+  b.type="button";
+  b.className=crop==="All"?"chip active":"chip";
+  b.textContent=crop;
+  b.onclick=()=>{
+    $("q").value=crop==="All"?"":crop;
+    showGuides();
+  };
+  chipContainer.appendChild(b);
+});
+function showGuides(){
+  const q=$("q").value.trim().toLowerCase();
+  [...chipContainer.children].forEach(btn=>{
+    const label=btn.textContent.toLowerCase();
+    btn.classList.toggle("active",(!q&&label==="all")||(q&&label===q));
+  });
+  const m=guides.filter(g=>g.join(" ").toLowerCase().includes(q));
+  $("cards").innerHTML=m.map(g=>`<div class="card"><small>${g[0]}</small><h3>${g[1]}</h3><p><i><small>${g[4]}</small></i></p><p><b>Signs:</b> ${g[2]}</p><p><b>Favoured by:</b> ${g[5]}</p><p><b>First steps:</b> ${g[3]}</p></div>`).join("");
+  $("found").textContent=m.length?`${m.length} of ${guides.length} guides`:"No match. Try a crop name or symptom.";
+}
+$("q").oninput=showGuides;showGuides();
+
+// Scouting checklist
+const items=["Inspect 5 stops in a zigzag","Check leaf undersides and stems","Look for eggs, frass or live pests","Record crop stage and counts","Compare with the action threshold","Note helpful insects","Confirm diagnosis before treating"];
+$("list").innerHTML=items.map(t=>`<label class="check"><input type="checkbox"> ${t}</label>`).join("");
+const boxes=[...$("list").querySelectorAll("input")];
+function updateChecklist(){
+  const s=boxes.map(b=>b.checked),n=s.filter(Boolean).length;
+  $("bar").value=n;$("count").textContent=`${n} of 7 done`;
+  try{localStorage.setItem("fg",JSON.stringify(s))}catch{}
+}
+try{const s=JSON.parse(localStorage.getItem("fg"))||[];boxes.forEach((b,i)=>b.checked=!!s[i])}catch{}
+boxes.forEach(b=>b.onchange=updateChecklist);
+$("reset").onclick=()=>{boxes.forEach(b=>b.checked=false);updateChecklist()};
+updateChecklist();
+
+// Router
+const views=[...document.querySelectorAll("main>section")];
+function route(){
+  const id=views.some(v=>"#"+v.id===location.hash)?location.hash.slice(1):"home";
+  views.forEach(v=>v.hidden=v.id!==id);
+  document.querySelectorAll("nav a.nav-link").forEach(a=>a.hash==="#"+id?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  if(id!=="scan") stopCam();
+  scrollTo(0,0);
+}
+addEventListener("hashchange",route);
+
+// Camera & AI Scanner
+let stream=null;
+let facingMode="environment";
+let currentDeviceId="";
+let hasImage=false;
+let aiConfigured=false;
+let lastStats=null;
+let lastAiText="";
+const PROMPT="Identify the crop or plant in this photo. Reply in plain text with these exact labels on separate lines:\nPlant:\nHealth:\nConfidence:\nNext step:\nFor Health, describe any visible signs of pest or disease. For Confidence, say low, medium or high. If it is not a plant or is unclear, say so. Do not give pesticide doses.";
+
+const setNote=(el,text,kind="info")=>{
+  if(!text){el.hidden=true;el.textContent="";return}
+  el.textContent=text;
+  el.className=`note ${kind}`;
+  el.hidden=false;
+};
+const setBadge=(el,text,kind="")=>{
+  el.className=kind?`pill ${kind}`:"pill";
+  el.innerHTML=`<span class="dot"></span>`;
+  el.appendChild(document.createTextNode(text));
+};
+
+async function checkServerStatus(){
+  if(window.claude){
+    aiConfigured=true;
+    setBadge($("aiBadge"),"AI ready (Claude)","ok");
+    $("aiSetupBox").hidden=true;
+    return;
+  }
+  try{
+    const r=await fetch("/status",{cache:"no-store"});
+    if(!r.ok) throw new Error("no status");
+    const s=await r.json();
+    aiConfigured=Boolean(s.aiConfigured);
+    if(aiConfigured){
+      setBadge($("aiBadge"),`AI ready (${s.model})`,"ok");
+      $("aiSetupBox").hidden=true;
+    }else{
+      const msg=s.hasPlaceholder
+        ?"Replace placeholder key in .env"
+        :"Local mode (add ANTHROPIC_API_KEY in .env)";
+      setBadge($("aiBadge"),msg,"warn");
+      $("aiSetupBox").hidden=false;
+    }
+  }catch{
+    aiConfigured=false;
+    setBadge($("aiBadge"),"Local static mode (no /status)","warn");
+    $("aiSetupBox").hidden=false;
+  }
+}
+$("recheckAi").onclick=async()=>{
+  setBadge($("aiBadge"),"Checking AI status…","");
+  await checkServerStatus();
+};
+
+async function listCameras(){
+  if(!navigator.mediaDevices?.enumerateDevices) return;
+  try{
+    const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");
+    const sel=$("deviceSel");
+    sel.innerHTML="";
+    devs.forEach((d,i)=>{
+      const o=document.createElement("option");
+      o.value=d.deviceId;
+      o.textContent=d.label||`Camera ${i+1}`;
+      if(d.deviceId===currentDeviceId) o.selected=true;
+      sel.appendChild(o);
+    });
+    $("deviceRow").hidden=devs.length<2;
+    $("flip").hidden=!stream||devs.length<2;
+  }catch{}
+}
+
+function updateControls(){
+  const live=Boolean(stream);
+  $("vid").hidden=!live;
+  $("reticle").hidden=!live;
+  $("liveBadge").hidden=!live;
+  $("pic").hidden=live||!hasImage;
+  $("placeholder").hidden=live||hasImage;
+  $("stage").classList.toggle("active",live||hasImage);
+  $("cam").hidden=live;
+  $("snap").hidden=!live;
+  $("stop").hidden=!live;
+  $("retake").hidden=live||!hasImage;
+  $("save").hidden=live||!hasImage;
+  $("clear").hidden=live||!hasImage;
+  $("go").disabled=!hasImage;
+  $("dlReport").hidden=!hasImage;
+  $("printReport").hidden=!hasImage;
+  if(!live) $("flip").hidden=true;
+}
+
+function stopCam(){
+  if(stream){
+    stream.getTracks().forEach(t=>t.stop());
+    stream=null;
+  }
+  const v=$("vid");
+  v.srcObject=null;
+  v.classList.remove("mirror");
+  setBadge($("camBadge"),hasImage?"Photo ready":"Camera idle",hasImage?"ok":"");
+  updateControls();
+}
+
+function cameraErrorText(e){
+  const name=e?.name||"";
+  if(!window.isSecureContext){
+    return "Live camera access requires HTTPS (https://...) or localhost. When opening this site from another phone or PC, publish it over HTTPS (see README.md), or upload a photo below.";
+  }
+  if(!navigator.mediaDevices?.getUserMedia){
+    return "Camera API is unavailable in this browser. Open via HTTPS or http://localhost, or choose a photo below.";
+  }
+  if(name==="NotAllowedError"||name==="PermissionDeniedError")
+    return "Camera permission was denied. Click the camera/lock icon in your browser address bar to allow access, then try again.";
+  if(name==="NotFoundError"||name==="DevicesNotFoundError")
+    return "No camera device was detected on this computer. Connect a webcam or upload a photo below.";
+  if(name==="NotReadableError"||name==="TrackStartError")
+    return "Camera is busy or used by another app (Zoom, Teams, Camera app). Close it and try again.";
+  return `Could not start camera (${e?.message||name||"unknown error"}). You can still upload a photo below.`;
+}
+
+async function openCamera(preferredDeviceId=""){
+  setNote($("camMsg"),"");
+  if(!navigator.mediaDevices?.getUserMedia){
+    setNote($("camMsg"),cameraErrorText(null),"err");
+    setBadge($("camBadge"),"Camera unavailable","err");
+    return;
+  }
+  stopCam();
+  const baseVideo=preferredDeviceId
+    ? {deviceId:{exact:preferredDeviceId},width:{ideal:1280},height:{ideal:720}}
+    : {facingMode:{ideal:facingMode},width:{ideal:1280},height:{ideal:720}};
+  try{
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({video:baseVideo,audio:false});
+    }catch(err){
+      if(err.name==="OverconstrainedError"||err.name==="ConstraintNotSatisfiedError"){
+        stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
+      }else{
+        throw err;
+      }
+    }
+    const track=stream.getVideoTracks()[0];
+    const settings=track.getSettings?.()||{};
+    currentDeviceId=settings.deviceId||preferredDeviceId||"";
+    const v=$("vid");
+    v.srcObject=stream;
+    v.classList.toggle("mirror",settings.facingMode==="user");
+    await v.play().catch(()=>{});
+    setBadge($("camBadge"),track.label?`Live: ${track.label.slice(0,28)}`:"Camera live","ok");
+    updateControls();
+    await listCameras();
+  }catch(e){
+    setNote($("camMsg"),cameraErrorText(e),"err");
+    setBadge($("camBadge"),"Camera error","err");
+    updateControls();
+  }
+}
+
+function rgbToHsv(r,g,b){
+  r/=255;g/=255;b/=255;
+  const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;
+  let h=0;
+  if(d!==0){
+    if(max===r) h=((g-b)/d)%6;
+    else if(max===g) h=(b-r)/d+2;
+    else h=(r-g)/d+4;
+    h*=60;
+    if(h<0) h+=360;
+  }
+  const s=max===0?0:d/max;
+  return [h,s,max];
+}
+
+function analyzeCanvas(){
+  const c=$("pic");
+  const sw=Math.min(200,c.width),sh=Math.max(1,Math.round(c.height*(sw/c.width)));
+  const off=document.createElement("canvas");
+  off.width=sw;off.height=sh;
+  const ctx=off.getContext("2d");
+  ctx.drawImage(c,0,0,sw,sh);
+  const {data}=ctx.getImageData(0,0,sw,sh);
+
+  let green=0,yellow=0,brown=0,pale=0,lumSum=0,sample=0;
+  for(let i=0;i<data.length;i+=4){
+    const r=data[i],g=data[i+1],b=data[i+2];
+    const [h,s,v]=rgbToHsv(r,g,b);
+    lumSum+=(0.299*r+0.587*g+0.114*b);
+    sample++;
+    if(v<0.12) continue;
+    if(s>0.18&&h>=65&&h<=165) green++;
+    else if(s>0.22&&h>=38&&h<65) yellow++;
+    else if(s>0.20&&h>=8&&h<38&&v<0.75) brown++;
+    else if(s<0.16&&v>0.72) pale++;
+  }
+  const total=green+yellow+brown+pale||1;
+  const pct=n=>Math.round((n/sample)*100);
+  const pG=pct(green),pY=pct(yellow),pB=pct(brown),pP=pct(pale);
+  const avgLum=Math.round(lumSum/sample);
+
+  $("pctGreen").textContent=`${pG}%`;$("barGreen").style.width=`${Math.min(100,pG)}%`;
+  $("pctYellow").textContent=`${pY}%`;$("barYellow").style.width=`${Math.min(100,pY)}%`;
+  $("pctBrown").textContent=`${pB}%`;$("barBrown").style.width=`${Math.min(100,pB)}%`;
+  $("pctPale").textContent=`${pP}%`;$("barPale").style.width=`${Math.min(100,pP)}%`;
+
+  let msg="",kind="info";
+  const leafRatio=(green+yellow+brown)/sample;
+  if(avgLum<55){
+    msg="Image looks dark. Move the leaf into indirect daylight for a clearer scan.";
+    kind="warn";
+  }else if(leafRatio<0.15){
+    msg="Low plant-color coverage detected. Fill more of the frame with a single leaf.";
+    kind="warn";
+  }else{
+    const stress=(yellow+brown)/total;
+    if(stress>0.42){
+      msg=`Noticeable yellowing/brown tones (${pY}% yellow, ${pB}% brown). Check the crop guides for blight, rust or nutrient stress, and confirm before acting.`;
+      kind="warn";
+    }else if(stress>0.18){
+      msg=`Moderate non-green tones detected (${pY}% yellow, ${pB}% brown). Inspect leaf undersides for spots, eggs or insects.`;
+      kind="info";
+    }else{
+      msg=`Mostly green foliage detected (${pG}% green, ${pY}% yellow, ${pB}% brown). Still check leaf undersides during scouting.`;
+      kind="ok";
+    }
+  }
+  setNote($("visualSummary"),msg,kind);
+  $("visualEmpty").hidden=true;
+  $("visualResults").hidden=false;
+  return {pG,pY,pB,pP,avgLum,summary:msg};
+}
+
+function renderAiResult(text){
+  lastAiText=text;
+  const structured=$("aiStructured");
+  structured.innerHTML="";
+  const labels=["Plant","Health","Confidence","Next step"];
+  const parsed=[];
+  for(const line of text.split(/\r?\n/)){
+    const t=line.trim();
+    const match=labels.find(l=>t.toLowerCase().startsWith(l.toLowerCase()+":"));
+    if(match){
+      parsed.push([match,t.slice(match.length+1).trim()]);
+    }
+  }
+  if(parsed.length>=2){
+    parsed.forEach(([k,v])=>{
+      const box=document.createElement("div");
+      box.className="ai-field";
+      const b=document.createElement("b");
+      b.textContent=k;
+      const span=document.createElement("span");
+      span.textContent=v||"—";
+      box.append(b,span);
+      structured.appendChild(box);
+    });
+    structured.hidden=false;
+    setNote($("out"),"");
+  }else{
+    structured.hidden=true;
+    setNote($("out"),text,"ok");
+  }
+
+  // Match related crop guides
+  const lower=text.toLowerCase();
+  const hits=guides.filter(g=>lower.includes(g[0].toLowerCase())||lower.includes(g[1].toLowerCase()));
+  const list=$("matchedList");
+  list.innerHTML="";
+  if(hits.length){
+    hits.forEach(g=>{
+      const btn=document.createElement("button");
+      btn.type="button";
+      btn.className="chip";
+      btn.textContent=`${g[0]}: ${g[1]}`;
+      btn.onclick=()=>{
+        $("q").value=g[0];
+        showGuides();
+        location.hash="#guides";
+      };
+      list.appendChild(btn);
+    });
+    $("matchedGuides").hidden=false;
+  }else{
+    $("matchedGuides").hidden=true;
+  }
+}
+
+// Local scan history
+const HIST_KEY="fg_scans_v1";
+function readHistory(){
+  try{return JSON.parse(localStorage.getItem(HIST_KEY))||[]}catch{return []}
+}
+function renderHistory(){
+  const list=readHistory();
+  $("histEmpty").hidden=list.length>0;
+  $("clearHist").hidden=list.length===0;
+  $("histGrid").innerHTML="";
+  list.forEach(item=>{
+    const card=document.createElement("div");
+    card.className="hist-item";
+    const img=document.createElement("img");
+    img.src=item.thumb;
+    img.alt="Saved plant scan thumbnail";
+    const meta=document.createElement("div");
+    meta.className="hist-meta";
+    const b=document.createElement("b");
+    b.textContent=item.time;
+    const s=document.createElement("span");
+    s.textContent=`G:${item.pG}% · Y:${item.pY}% · B:${item.pB}%`;
+    meta.append(b,s);
+    card.append(img,meta);
+    $("histGrid").appendChild(card);
+  });
+}
+function saveToHistory(stats){
+  try{
+    const c=$("pic");
+    const tw=220,th=Math.max(1,Math.round(c.height*(tw/c.width)));
+    const off=document.createElement("canvas");
+    off.width=tw;off.height=th;
+    off.getContext("2d").drawImage(c,0,0,tw,th);
+    const thumb=off.toDataURL("image/jpeg",0.7);
+    const entry={
+      time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),
+      pG:stats.pG,pY:stats.pY,pB:stats.pB,thumb
+    };
+    const next=[entry,...readHistory()].slice(0,4);
+    localStorage.setItem(HIST_KEY,JSON.stringify(next));
+    renderHistory();
+  }catch{}
+}
+$("clearHist").onclick=()=>{
+  try{localStorage.removeItem(HIST_KEY)}catch{}
+  renderHistory();
+};
+
+function clearAiOutput(){
+  lastAiText="";
+  $("aiStructured").hidden=true;
+  $("aiStructured").innerHTML="";
+  $("matchedGuides").hidden=true;
+  $("matchedList").innerHTML="";
+  setNote($("out"),"");
+}
+
+function drawSource(src,w,h,mirror=false){
+  const k=Math.min(1,1024/Math.max(w,h));
+  const c=$("pic");
+  c.width=Math.max(1,Math.round(w*k));
+  c.height=Math.max(1,Math.round(h*k));
+  const ctx=c.getContext("2d");
+  ctx.save();
+  if(mirror){ctx.translate(c.width,0);ctx.scale(-1,1)}
+  ctx.drawImage(src,0,0,c.width,c.height);
+  ctx.restore();
+  hasImage=true;
+  clearAiOutput();
+  setNote($("camMsg"),"");
+  lastStats=analyzeCanvas();
+  saveToHistory(lastStats);
+  setBadge($("camBadge"),"Photo ready","ok");
+  updateControls();
+}
+
+function loadImageFile(file){
+  if(!file) return;
+  if(!file.type.startsWith("image/")){
+    setNote($("camMsg"),"Please choose an image file (JPG, PNG, or WEBP).","err");
+    return;
+  }
+  const url=URL.createObjectURL(file);
+  const img=new Image();
+  img.onload=()=>{
+    stopCam();
+    drawSource(img,img.width,img.height,false);
+    URL.revokeObjectURL(url);
+  };
+  img.onerror=()=>{
+    URL.revokeObjectURL(url);
+    setNote($("camMsg"),"Could not read that image. Try a JPG or PNG.","err");
+  };
+  img.src=url;
+}
+
+$("cam").onclick=()=>openCamera(currentDeviceId);
+$("stop").onclick=()=>{stopCam();setNote($("camMsg"),"")};
+$("flip").onclick=async()=>{
+  const sel=$("deviceSel");
+  if(sel.options.length>=2){
+    const nextIdx=(sel.selectedIndex+1)%sel.options.length;
+    sel.selectedIndex=nextIdx;
+    currentDeviceId=sel.value;
+    await openCamera(currentDeviceId);
+  }else{
+    facingMode=facingMode==="environment"?"user":"environment";
+    await openCamera("");
+  }
+};
+$("deviceSel").onchange=async e=>{
+  currentDeviceId=e.target.value;
+  if(stream) await openCamera(currentDeviceId);
+};
+$("snap").onclick=()=>{
+  const v=$("vid");
+  if(!v.videoWidth) return;
+  const f=$("flash");
+  f.classList.remove("pop");void f.offsetWidth;f.classList.add("pop");
+  const isMirrored=v.classList.contains("mirror");
+  drawSource(v,v.videoWidth,v.videoHeight,isMirrored);
+  stopCam();
+};
+$("retake").onclick=()=>openCamera(currentDeviceId);
+$("save").onclick=()=>{
+  if(!hasImage) return;
+  const a=document.createElement("a");
+  a.href=$("pic").toDataURL("image/jpeg",0.9);
+  a.download=`fieldguard-scan-${new Date().toISOString().slice(0,19).replace(/[:T]/g,"-")}.jpg`;
+  a.click();
+};
+$("dlReport").onclick=()=>{
+  if(!hasImage||!lastStats) return;
+  const lines=[
+    "FieldGuard — Plant Scan Report",
+    `Timestamp: ${new Date().toLocaleString()}`,
+    "",
+    "Local HSV Visual Check (screening aid, not a diagnosis):",
+    `- Green foliage: ${lastStats.pG}%`,
+    `- Yellowing (chlorosis-like): ${lastStats.pY}%`,
+    `- Brown / dark spots: ${lastStats.pB}%`,
+    `- Pale / bright patches: ${lastStats.pP}%`,
+    `- Average brightness: ${lastStats.avgLum}/255`,
+    `- Summary: ${lastStats.summary}`,
+    "",
+    "AI Plant Identification:",
+    lastAiText||"(Not run yet — configure ANTHROPIC_API_KEY in .env to enable AI identification.)",
+    "",
+    "Disclaimer: Confirm any diagnosis with a local agronomist or extension officer before treating crops."
+  ];
+  const blob=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=`fieldguard-report-${new Date().toISOString().slice(0,19).replace(/[:T]/g,"-")}.txt`;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+$("printReport").onclick=()=>window.print();
+$("clear").onclick=()=>{
+  hasImage=false;
+  lastStats=null;
+  const c=$("pic");
+  c.getContext("2d").clearRect(0,0,c.width,c.height);
+  $("file").value="";
+  $("visualEmpty").hidden=false;
+  $("visualResults").hidden=true;
+  clearAiOutput();
+  setNote($("camMsg"),"");
+  setBadge($("camBadge"),"Camera idle","");
+  updateControls();
+};
+$("file").onchange=e=>loadImageFile(e.target.files?.[0]);
+
+// Drag & drop on stage
+const stage=$("stage");
+["dragenter","dragover"].forEach(ev=>stage.addEventListener(ev,e=>{e.preventDefault();stage.classList.add("drag")}));
+["dragleave","drop"].forEach(ev=>stage.addEventListener(ev,e=>{e.preventDefault();stage.classList.remove("drag")}));
+stage.addEventListener("drop",e=>loadImageFile(e.dataTransfer?.files?.[0]));
+
+// AI identify
+$("go").onclick=async()=>{
+  if(!hasImage) return;
+  $("go").disabled=true;
+  clearAiOutput();
+  setNote($("out"),"Analyzing leaf photo with AI…","info");
+  try{
+    if(window.claude){
+      const ai=await window.claude.use("sample");
+      if(!ai) throw new Error("AI identification is not available in this view.");
+      const blob=await new Promise(r=>$("pic").toBlob(r,"image/jpeg",0.85));
+      const res=await ai(PROMPT,{images:[blob]});
+      renderAiResult(res.text);
+    }else{
+      const dataUrl=$("pic").toDataURL("image/jpeg",0.85);
+      const r=await fetch("/identify",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({prompt:PROMPT,image:dataUrl.split(",")[1],mediaType:"image/jpeg"})
+      });
+      const text=await r.text();
+      if(!r.ok){
+        await checkServerStatus();
+        if(r.status===404||r.status===501) throw new Error("Run the site with node server.js to enable AI identification.");
+        throw new Error(text||`Request failed (${r.status}).`);
+      }
+      await checkServerStatus();
+      renderAiResult(text);
+    }
+  }catch(e){
+    setNote($("out"),e.message||"Identification failed. Try again.",aiConfigured?"err":"warn");
+  }
+  $("go").disabled=!hasImage;
+};
+
+addEventListener("pagehide",stopCam);
+addEventListener("beforeunload",stopCam);
+
+renderHistory();
+updateControls();
+checkServerStatus();
+if(!window.isSecureContext){
+  setNote($("camMsg"),"Opened over an insecure HTTP address. Live camera requires HTTPS or localhost — photo upload and local leaf checks still work here.","warn");
+}
+route();
+</script>
+</body>
+</html>
