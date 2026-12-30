@@ -1,6 +1,7 @@
 # FieldGuard — Crop Disease & Pest Detection
 
-**Live Demo (always on, HTTPS):** https://sanjay-kumar-v001.github.io/fieldguard/
+**Live App (24/7 HTTPS + Serverless AI API):** Deployed via Vercel (`Sanjay-Kumar-V001/fieldguard`)
+**Static Backup (always on, HTTPS):** https://sanjay-kumar-v001.github.io/fieldguard/
 
 A college project web application for early detection, camera-based leaf screening, optional AI plant identification, and Integrated Pest Management (IPM). Runs with **zero npm dependencies** on any system with Node.js 18+ (or Docker).
 
