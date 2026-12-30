@@ -563,7 +563,8 @@ async function checkServerStatus(){
     }
   }catch{
     aiConfigured=false;
-    setBadge($("aiBadge"),"Local static mode (no /status)","warn");
+    const isPages=location.hostname.endsWith("github.io");
+    setBadge($("aiBadge"),isPages?"Static HTTPS mode (camera & visual check active)":"Local static mode (no /status)","warn");
     $("aiSetupBox").hidden=false;
   }
 }
@@ -1009,7 +1010,7 @@ $("go").onclick=async()=>{
       const text=await r.text();
       if(!r.ok){
         await checkServerStatus();
-        if(r.status===404||r.status===501) throw new Error("Run the site with node server.js to enable AI identification.");
+        if(r.status===404||r.status===405||r.status===501) throw new Error("AI identification requires the Node.js backend (run locally with node server.js or deploy to Render.com using render.yaml).");
         throw new Error(text||`Request failed (${r.status}).`);
       }
       await checkServerStatus();
